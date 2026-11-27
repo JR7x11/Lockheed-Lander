@@ -558,7 +558,9 @@ body.landscape-menu-open #landscapeMenuBackdrop{display:block!important;z-index:
           if (mobileMenuOpen) return;
           mobileMenuOpen = true;
           menuOpenedAt = performance.now();
-          pausedFlightState = state === "flying" || state === "landing" ? state : null;
+          // Any active flight phase counts as paused, including the takeoff roll
+          // and launch, so the menu offers RESUME FLIGHT from the very first frame.
+          pausedFlightState = ["takeoff","spaceLaunch","flying","landing","upsideDown","upsideAscend","lampreyDive","lampreyAscend","lampreySurface","lampreyLaunch"].includes(state) ? state : null;
           menuOriginalSelection = [worldSelect.value, aircraftSelect.value, paintSelect.value, llSettings.mode, llSettings.traffic, llSettings.wind];
           document.body.classList.add("landscape-menu-open");
           mobileMenuButton.setAttribute("aria-expanded", "true");
@@ -6376,7 +6378,19 @@ body.landscape-menu-open #landscapeMenuBackdrop{display:block!important;z-index:
         const flightAction = document.getElementById("flightAction");
         const hudPlane = document.getElementById("hudPlane");
         const hudFill = document.getElementById("hudFill");
-        headerMenu.addEventListener("click", () => {
+        // Open on pointerdown, not click. iOS Safari can drop the synthesized
+        // click while the game is redrawing every frame (e.g. the takeoff roll),
+        // so the button only seemed to work once airborne.
+        headerMenu.addEventListener("pointerdown", e => {
+          if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openLandscapeMenu();
+          headerMenu.setAttribute("aria-expanded", "true");
+        });
+        // Keyboard accessibility and browsers without Pointer Events.
+        headerMenu.addEventListener("click", e => {
+          e.stopPropagation();
           openLandscapeMenu();
           headerMenu.setAttribute("aria-expanded", "true");
         });
@@ -6405,8 +6419,12 @@ body.landscape-menu-open #landscapeMenuBackdrop{display:block!important;z-index:
           hudFill.style.transform = `scaleX(${progress.toFixed(5)})`;
           hudFill.parentElement.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
           const running = ["takeoff","spaceLaunch","flying","landing","upsideDown","upsideAscend","lampreyDive","lampreyAscend","lampreySurface","lampreyLaunch"].includes(state);
-          flightAction.textContent = running || state === "crashed" || state === "landed" ? "RESTART" : "FLY";
-          headerMenu.setAttribute("aria-expanded", String(mobileMenuOpen));
+          // Only touch the DOM when something actually changed; rewriting the
+          // buttons every frame can make iOS Safari ignore taps on them.
+          const actionLabel = running || state === "crashed" || state === "landed" ? "RESTART" : "FLY";
+          if (flightAction.textContent !== actionLabel) flightAction.textContent = actionLabel;
+          const expanded = String(mobileMenuOpen);
+          if (headerMenu.getAttribute("aria-expanded") !== expanded) headerMenu.setAttribute("aria-expanded", expanded);
         }
         aircraftSelect.addEventListener("change", updateTopHUD);
         worldSelect.addEventListener("change", updateTopHUD);
