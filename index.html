@@ -396,6 +396,16 @@ body.landscape-menu-open #landscapeMenuBackdrop{display:block!important;z-index:
 #achievementToast.active{display:block}
 @media (max-width:600px){#hudPlane .awardEmblem{font-size:13px}#hudPlane{gap:3px}#achievementToast{font-size:10px;padding:4px}}
 
+
+      .footer-divider {
+        color: #ffff33;
+        text-shadow: 0 0 4px #ffff66, 0 0 8px #ffff00, 0 0 12px #ffd700;
+        animation: footerDividerBlink 1s steps(2, end) infinite;
+      }
+      @keyframes footerDividerBlink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0.25; }
+      }
     </style>
   </head>
   <body>
@@ -508,10 +518,12 @@ body.landscape-menu-open #landscapeMenuBackdrop{display:block!important;z-index:
           <p style="color: #8fa3b8; font-size: 11px; line-height: 1.4; margin: 0 auto 4px; max-width: 640px">Lockheed Lander is an independent fan game. It is not affiliated with, endorsed by, or sponsored by Lockheed Martin Corporation. All aircraft names and trademarks belong to their respective owners.</p>
           <a
             href="patch-notes.html"
-            style="color: #8fa3b8; font-size: 12px; text-decoration: none"
+            style="color: #39ff14; font-size: 12px; text-decoration: none"
           >
             Patch Notes
           </a>
+          <span aria-hidden="true" class="footer-divider"> | </span>
+          <a href="https://buymeacoffee.com/jay_mzerob" target="_blank" rel="noopener noreferrer" style="color: #00c8ff; font-size: 12px; text-decoration: none">Buy Me a Coffee</a>
         </div>
       </div>
     </main>
